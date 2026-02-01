@@ -1,0 +1,67 @@
+-- SILENCE FULL FINAL (EntityInfo real register)
+
+local plr=game.Players.LocalPlayer
+local char=plr.Character or plr.CharacterAdded:Wait()
+local hum=char:WaitForChild("Humanoid")
+local root=char:WaitForChild("HumanoidRootPart")
+local cam=workspace.CurrentCamera
+local cap=require(plr.PlayerGui.MainUI.Initiator.Main_Game)
+
+-- ===== REGISTER ENTITY INFO =====
+local EntityInfo=require(game.ReplicatedStorage.ClientModules.EntityModules.EntityInfo)
+EntityInfo.Silence={
+	Name="Silence",
+	Desc={"It hides on the ceiling.","You must crouch when you see it."},
+	Color=Color3.fromRGB(200,200,200),
+	Icon="rbxassetid://90934773045966"
+}
+
+-- ===== SPAWN ENTITY (TRẦN, RÕ) =====
+local s=Instance.new("Part",workspace)
+s.Name="Silence"
+s.Anchored=true
+s.CanCollide=false
+s.Size=Vector3.new(8,2,8)
+s.Transparency=1
+
+local gui=Instance.new("BillboardGui",s)
+gui.AlwaysOnTop=true
+gui.Size=UDim2.fromOffset(500,500)
+gui.StudsOffsetWorldSpace=Vector3.new(0,-2,0)
+
+local img=Instance.new("ImageLabel",gui)
+img.BackgroundTransparency=1
+img.Size=UDim2.fromScale(1,1)
+img.Image=EntityInfo.Silence.Icon
+
+cap.caption("I must crouch",true)
+local run=true
+
+-- luôn ở trên trần trước mặt người chơi
+game:GetService("RunService").RenderStepped:Connect(function()
+	if run then
+		s.CFrame=cam.CFrame*CFrame.new(0,7,-18)
+	end
+end)
+
+-- ===== DAMAGE (ĐỨNG MỚI MẤT MÁU) =====
+task.spawn(function()
+	while run and hum.Health>0 do
+		task.wait(0.4)
+		if hum.HipHeight>1.4 and hum.WalkSpeed>8 then
+			hum.Health-=2
+		end
+	end
+end)
+
+-- ===== QUA CỬA LÀ BIẾN MẤT =====
+workspace.CurrentRooms.ChildAdded:Connect(function()
+	run=false
+	s:Destroy()
+end)
+
+-- ===== DEATH SCREEN DOORS GỐC =====
+hum.Died:Connect(function()
+	local Death=require(game.ReplicatedStorage.ClientModules.EntityModules.Death)
+	Death:SetDeath("Silence",EntityInfo.Silence.Desc,true)
+end)
